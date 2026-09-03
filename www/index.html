@@ -118,19 +118,12 @@ body.synthapp-active #midi-help { display: none !important; }
 .bank-tab.active .bank-edit-dot::after { background: #0a0a0a; box-shadow: none; }
 
 body.hide-extra .midi-container { display: none !important; }
-body.hide-extra .export-import-container { display: none !important; }
 
-.export-import-container { flex: 1; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 30px; padding: 2px 2px; }
-.export-item, .import-item { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 1px 3px; transition: all 0.15s; flex: 1; }
-.export-item:active, .import-item:active { transform: scale(0.92); }
-.export-item .icon, .import-item .icon { font-size: 14px; color: var(--gold); }
-.export-item .label, .import-item .label { font-size: 5px; color: var(--gold); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; text-align: center; white-space: nowrap; }
-
-.midi-container { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 30px; padding: 2px 2px; }
-.midi-item { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 1px 3px; transition: all 0.15s; flex: 1; }
+.midi-container { flex: 2; display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 2px 2px; }
+.midi-item { display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 2px 4px; transition: all 0.15s; flex: 1; }
 .midi-item:active { transform: scale(0.92); }
-.midi-item .icon { font-size: 14px; color: var(--purple); }
-.midi-item .label { font-size: 5px; color: var(--purple); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; text-align: center; white-space: nowrap; }
+.midi-item .icon { font-size: 24px; color: var(--purple); }
+.midi-item .label { font-size: 8px; color: var(--purple); text-transform: uppercase; font-weight: 700; letter-spacing: 0.03em; text-align: center; white-space: nowrap; }
 .midi-item.active .icon { color: var(--green); }
 .midi-item.active .label { color: var(--green); }
 
@@ -226,8 +219,8 @@ body.hide-extra .del-btn, body.hide-extra .reset-btn { display: none !important;
 .oct-row .oct-val { font-size: 15px; color: var(--accent); font-weight: 800; min-width: 32px; text-align: center; text-shadow: 0 0 20px var(--accent-glow); }
 
 /* MODALES */
-#assign-modal, #bankname-modal, #help-modal, #export-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(6px); }
-#assign-modal.show, #bankname-modal.show, #help-modal.show, #export-modal.show { display: flex; }
+#assign-modal, #bankname-modal, #help-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); align-items: center; justify-content: center; z-index: 200; backdrop-filter: blur(6px); }
+#assign-modal.show, #bankname-modal.show, #help-modal.show { display: flex; }
 .assign-box, .bankname-box, .help-box, .export-box { background: var(--bg-card); border: 2px solid var(--accent); border-radius: 16px; padding: 16px 18px; width: 88vw; max-width: 380px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 60px rgba(0,0,0,0.9); }
 .export-box { border-color: var(--gold); }
 .assign-title, .bankname-title, .help-title, .export-title { font-size: 13px; color: var(--accent); font-weight: 800; text-align: center; letter-spacing: 0.08em; border-bottom: 1px solid #2a2a2a; padding-bottom: 5px; }
@@ -463,7 +456,6 @@ body.synthapp-active header .logo-main{font-size:18px;}
         <div class="bank-tab" data-bank="4"><div class="bank-letter">E</div><div class="bank-name" id="bank-name-4">E</div><div class="bank-edit-dot" data-bank="4"></div></div>
         <div class="bank-tab" data-bank="5"><div class="bank-letter">F</div><div class="bank-name" id="bank-name-5">F</div><div class="bank-edit-dot" data-bank="5"></div></div>
         <div class="midi-container"><div class="midi-item" id="btn-midi" onclick="toggleMidi()"><span class="icon">🎹</span><span class="label" id="midi-label">MIDI</span></div></div>
-        <div class="export-import-container"><div class="export-item" onclick="openExportModal()"><span class="icon">📤</span><span class="label">EXP</span></div><div class="import-item" onclick="document.getElementById('import-input').click()"><span class="icon">📥</span><span class="label">IMP</span></div></div>
       </div>
     </div>
     <div id="pad-grid"></div>
@@ -587,13 +579,13 @@ id="panel-synthapp" class="panel" style="padding:0;">
 • <b>Cargar masivo:</b> Botón <b>CARGAR</b> te deja cargar 1 SF2 o 20 WAV WEWA a la vez, se asignan solos a pads vacíos y ya suenan.<br>
 • <b>Asignar/Renombrar:</b> Mantén presionado o usa <b>ASIGNAR</b> para elegir si el pad será SF2, WAV:WEWA o SYNTH:WAV, ponerle nombre (ej: CORO-HEY, GRITO) y nota raíz.<br>
 • <b>Guardado:</b> Cada pad se guarda en memoria interna (IndexedDB) con su audio. No se borra.<br>
-• <b>En vivo:</b> Usa bancos para cambiar de canción al instante. Toca con el dedo, teclado virtual o controlador MIDI USB.</p><p><strong>✎ EDITAR</strong> — Muestra botones ✕ (borrar) y ↺ (resetear efectos).</p><p><strong>📂 CARGAR</strong> — Carga un archivo <strong>.sf2</strong>.</p><p><strong>📌 ASIGNAR</strong> — Asigna el preset seleccionado al pad activo.</p><p><strong>🎛 SINTETIZADOR</strong> — Ajusta: Filtro (Corte, Resonancia), Envolvente (Ataque, Caída, Sostenido), LFO (Velocidad, Profundidad).</p><p><strong>🎚 EFECTOS</strong> — Octava, Volumen (0-200%), Reverb, Soltar, Vibrato, Portamento, Delay (Tiempo, Repeticiones).</p><p><strong>🎹 TECLADO</strong> — Toca las teclas. Polifonía ilimitada.</p><p><strong>🎹 MIDI</strong> — Conecta un teclado MIDI vía USB OTG.</p><p><strong>⛶</strong> — Pantalla completa.</p><p><strong>📤 EXP</strong> — Guarda configuración en JSON.</p><p><strong>📥 IMP</strong> — Carga configuración desde JSON.</p><div class="credits">👤 Creador: Juan Carlos Martínez Gálvez, Tuxpan Veracruz<br>📞 7831061669</div></div><button class="help-close-btn" onclick="toggleHelp()">✕ CERRAR</button></div></div>
+• <b>En vivo:</b> Usa bancos para cambiar de canción al instante. Toca con el dedo, teclado virtual o controlador MIDI USB.</p><p><strong>✎ EDITAR</strong> — Muestra botones ✕ (borrar) y ↺ (resetear efectos).</p><p><strong>📂 CARGAR</strong> — Carga un archivo <strong>.sf2</strong>.</p><p><strong>📌 ASIGNAR</strong> — Asigna el preset seleccionado al pad activo.</p><p><strong>🎛 SINTETIZADOR</strong> — Ajusta: Filtro (Corte, Resonancia), Envolvente (Ataque, Caída, Sostenido), LFO (Velocidad, Profundidad).</p><p><strong>🎚 EFECTOS</strong> — Octava, Volumen (0-200%), Reverb, Soltar, Vibrato, Portamento, Delay (Tiempo, Repeticiones).</p><p><strong>🎹 TECLADO</strong> — Toca las teclas. Polifonía ilimitada.</p><p><strong>🎹 MIDI</strong> — Conecta un teclado MIDI vía USB OTG.</p><p><strong>⛶</strong> — Pantalla completa.</p><div class="credits">👤 Creador: Juan Carlos Martínez Gálvez, Tuxpan Veracruz<br>📞 7831061669</div></div><button class="help-close-btn" onclick="toggleHelp()">✕ CERRAR</button></div></div>
 
-<div id="export-modal"><div class="export-box"><div class="export-title">📤 EXPORTAR CONFIGURACIÓN</div><div class="export-lbl">Nombre del archivo:</div><input type="text" id="export-filename" maxlength="40" placeholder="mi_configuracion"><div class="export-actions"><button onclick="closeExportModal()">CANCELAR</button><button class="ok" onclick="confirmExport()">✅ EXPORTAR</button></div></div></div>
+
 
 <input type="file" id="wav-input" accept=".wav,.mp3,.ogg,audio/wav,audio/mpeg" style="display:none">
 <input type="file" id="file-input" accept=".sf2" style="display:none">
-<input type="file" id="import-input" accept=".json" style="display:none">
+
 <div id="toast"></div>
 
 <script>
@@ -605,8 +597,7 @@ const SYNTH_APP_B64 = "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVzIj4KPGhlYWQ+CjxtZ
 // ============================================================
 
 // ── CONVERSIÓN ────────────────────────────
-async function bufferToBase64(buf) { return new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(new Blob([buf])); }); }
-async function base64ToBuffer(base64) { const res = await fetch(`data:application/octet-stream;base64,${base64}`); return await res.arrayBuffer(); }
+
 
 // ── INDEXEDDB ─────────────────────────────
 const DB_NAME='sf2v25', STORE='pads';
@@ -975,34 +966,11 @@ async function renderWavForSynthWithFX(st, noteMidi=60, dur=20.0){
 async function saveFileChoosingLocation(blob, name, mimeType){
   const isNativeApp = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
   if(isNativeApp && window.Capacitor.Plugins && window.Capacitor.Plugins.SaveFile){
-    const SaveFile = window.Capacitor.Plugins.SaveFile;
-    // 1) Abre el explorador, tú eliges dónde guardar. Java deja el archivo
-    //    listo para recibir datos y nos regresa un "sessionId" (el numerito
-    //    para acordarse de cuál archivo es).
-    const start = await SaveFile.startSave({ name, mimeType });
-    if(!start || !start.saved || !start.sessionId) return false;
-    const sessionId = start.sessionId;
-
-    const fullB64 = await new Promise((res,rej)=>{
+    const b64 = await new Promise((res,rej)=>{
       const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(blob);
     });
-
-    // 2) Manda el audio en pedacitos chicos (la "llave que gotea"), uno por
-    //    uno, esperando a que cada uno se escriba antes de mandar el
-    //    siguiente. Así nunca revienta el puente JS↔Java, sin importar
-    //    cuántos segundos dure el sonido.
-    const CHUNK_SIZE = 300000; // ~300KB de texto por pedazo
-    for(let i=0; i<fullB64.length; i+=CHUNK_SIZE){
-      const chunk = fullB64.slice(i, i+CHUNK_SIZE);
-      const res = await SaveFile.appendChunk({ sessionId, data: chunk });
-      if(!res || !res.ok){
-        try{ await SaveFile.finishSave({ sessionId }); }catch(e){}
-        return false;
-      }
-    }
-    // 3) Avisa que ya no hay más pedazos, para que Java cierre el archivo.
-    const done = await SaveFile.finishSave({ sessionId });
-    return !!(done && done.ok);
+    const result = await window.Capacitor.Plugins.SaveFile.saveFile({ name, mimeType, data: b64 });
+    return !!(result && result.saved);
   }
   if(window.showSaveFilePicker){
     const h=await window.showSaveFilePicker({suggestedName:name, types:[{description:mimeType, accept:{[mimeType]:['.'+name.split('.').pop()]}}]});
@@ -1636,87 +1604,6 @@ function stopAllNotes() {
   }
   activeNotes = [];
 }
-
-// ── EXPORTAR / IMPORTAR ────────────────────
-function openExportModal() {
-  if (!sf2Data) { showToast('⚠️ Carga un SF2 primero'); return; }
-  let hasData = false;
-  for (let b = 0; b < TOTAL_BANKS; b++) { for (let p = 0; p < PADS; p++) { if (banks[b][p].zones && banks[b][p].zones.length) { hasData = true; break; } } if (hasData) break; }
-  if (!hasData) { showToast('⚠️ No hay pads asignados'); return; }
-  document.getElementById('export-filename').value = (sf2Data.name || 'configuracion') + '.json';
-  document.getElementById('export-modal').style.display = 'flex'; document.getElementById('export-modal').classList.add('show');
-  setTimeout(() => document.getElementById('export-filename').focus(), 100);
-}
-function closeExportModal() { document.getElementById('export-modal').style.display = 'none'; document.getElementById('export-modal').classList.remove('show'); }
-async function confirmExport() {
-  const name = document.getElementById('export-filename').value.trim(); if (!name) { showToast('⚠️ Escribe un nombre'); return; }
-  const filename = name.endsWith('.json') ? name : name + '.json'; closeExportModal();
-  setStatus('EXPORTANDO...', 'loading'); showToast('📤 Exportando...');
-  try {
-    const allData = await dbLoadAll();
-    const exportData = await Promise.all(allData.map(async (row) => { let newRow = { ...row }; if (newRow.sf2Raw) newRow.sf2Raw = await bufferToBase64(newRow.sf2Raw); if (newRow.wavRaw) newRow.wavRaw = await bufferToBase64(newRow.wavRaw); return newRow; }));
-    const config = { version: '5.0', date: new Date().toISOString(), sf2Name: sf2Data.name, bankNames: bankNames, currentBank: currentBank, kbOctave: kbOctave, data: exportData };
-    const jsonString = JSON.stringify(config); const blob = new Blob([jsonString], { type: 'application/json' }); const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    setStatus('LISTO', 'ready'); showToast('✅ Exportado: ' + filename);
-  } catch(err) { setStatus('ERROR', 'error'); showToast('❌ Error al exportar: ' + err.message); console.error(err); }
-}
-
-document.getElementById('import-input').addEventListener('change', async function(e) {
-  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-  try {
-    setStatus('IMPORTANDO...', 'loading'); showToast('📥 Leyendo archivo...');
-    const text = await file.text(); const config = JSON.parse(text);
-    if (!config.version || !config.data || !config.bankNames) { showToast('⚠️ Archivo JSON inválido'); setStatus('LISTO', 'ready'); return; }
-    setStatus('DECODIFICANDO...', 'loading');
-    if (config.bankNames) { for (let i = 0; i < Math.min(config.bankNames.length, TOTAL_BANKS); i++) { bankNames[i] = config.bankNames[i]; } }
-    if (config.currentBank !== undefined) currentBank = config.currentBank;
-    if (config.kbOctave !== undefined) kbOctave = config.kbOctave;
-    const importData = await Promise.all(config.data.map(async (row) => { let newRow = { ...row }; if (newRow.sf2Raw) newRow.sf2Raw = await base64ToBuffer(newRow.sf2Raw); if (newRow.wavRaw) newRow.wavRaw = await base64ToBuffer(newRow.wavRaw); return newRow; }));
-    for (let b = 0; b < TOTAL_BANKS; b++) { for (let p = 0; p < PADS; p++) { banks[b][p] = createEmptyPad(p); } }
-    const allRows = await dbLoadAll(); for (const row of allRows) await dbDel(row.bank, row.padId);
-    const ctx = getCtx(); let loaded = 0;
-    for (const row of importData) {
-      try {
-        const b = row.bank, p = row.padId; if (b >= TOTAL_BANKS || p >= PADS) continue;
-        const pad = banks[b][p];
-        pad.name = row.name || null; pad.instIdx = row.instIdx || 0; pad.rootNote = row.rootNote || 60;
-        pad.vol = row.vol !== undefined ? row.vol : 1.0; pad.release = row.release !== undefined ? row.release : 0.75;
-        pad.reverb = row.reverb !== undefined ? row.reverb : 0.0; pad.vibrato = row.vibrato !== undefined ? row.vibrato : 0.0;
-        pad.portamento = row.portamento !== undefined ? row.portamento : 0; pad.eqLow = row.eqLow || 0; pad.eqMid = row.eqMid || 0; pad.eqHigh = row.eqHigh || 0;
-        pad.cutoff = row.cutoff !== undefined ? row.cutoff : 8000; pad.resonance = row.resonance !== undefined ? row.resonance : 0.5;
-        pad.attack = row.attack !== undefined ? row.attack : 0.01; pad.decay = row.decay !== undefined ? row.decay : 0.05;
-        pad.sustain = row.sustain !== undefined ? row.sustain : 0.80; pad.lfoRate = row.lfoRate !== undefined ? row.lfoRate : 0;
-        pad.lfoDepth = row.lfoDepth !== undefined ? row.lfoDepth : 0; pad.padOctave = row.padOctave !== undefined ? row.padOctave : 0;
-        pad.delayTime = row.delayTime !== undefined ? row.delayTime : 0; pad.delayFeedback = row.delayFeedback !== undefined ? row.delayFeedback : 0;
-        if (row.sf2Raw) {
-          try { const sf2 = parseSF2(row.sf2Raw); if (!sf2Data || row.sf2Name !== sf2Data.name) { sf2Data = { ab: row.sf2Raw, sf2, name: row.sf2Name || 'imported' }; } const rawZones = sf2.getZones(pad.instIdx); if (rawZones.length) { const decoded = rawZones.map(z => { const d = decodeSample(ctx, sf2, z.sIdx); if (!d) return null; return { ...z, audioBuf: d.buf, sh: d.sh }; }).filter(Boolean); if (decoded.length) { pad.zones = decoded; loaded++; } } } catch(e) { console.warn('Error cargando SF2 para pad', b, p, e); }
-        } else if (row.wavRaw) {
-          try {
-            const raw = await ctx.decodeAudioData(row.wavRaw.slice(0));
-            let monoBuf=raw;
-            if(raw.numberOfChannels>1){
-              const mono=ctx.createBuffer(1, raw.length, raw.sampleRate);
-              const ch=mono.getChannelData(0);
-              for(let i=0;i<raw.length;i++){ let sum=0; for(let c=0;c<raw.numberOfChannels;c++){ sum+=raw.getChannelData(c)[i]; } ch[i]=sum/raw.numberOfChannels; }
-              monoBuf=mono;
-            }
-            const smpl=parseWavSmplChunk(row.wavRaw);
-            const zone={sIdx:-2, kLo:0, kHi:127, vLo:0, vHi:127, audioBuf:monoBuf, sh:{origRate:monoBuf.sampleRate, pitch:pad.rootNote}};
-            if(smpl){ zone.loopStartSec=smpl.startFrame/monoBuf.sampleRate; zone.loopEndSec=smpl.endFrame/monoBuf.sampleRate; }
-            pad.zones=[zone];
-            pad._wavRaw = row.wavRaw;
-            loaded++;
-          } catch(e) { console.warn('Error cargando WAV para pad', b, p, e); }
-        }
-        await dbSave(b, p, { name: pad.name, sf2Name: row.sf2Name || 'imported', sf2Raw: row.sf2Raw || null, wavRaw: row.wavRaw || null, instIdx: pad.instIdx, rootNote: pad.rootNote, vol: pad.vol, release: pad.release, reverb: pad.reverb, vibrato: pad.vibrato, portamento: pad.portamento, eqLow: pad.eqLow, eqMid: pad.eqMid, eqHigh: pad.eqHigh, cutoff: pad.cutoff, resonance: pad.resonance, attack: pad.attack, decay: pad.decay, sustain: pad.sustain, lfoRate: pad.lfoRate, lfoDepth: pad.lfoDepth, padOctave: pad.padOctave, delayTime: pad.delayTime, delayFeedback: pad.delayFeedback });
-      } catch(e) { console.warn('Error procesando fila', row, e); }
-    }
-    pads = banks[currentBank]; updateBankTabs(); buildKeyboard(); renderGrid();
-    for (let i = 0; i < pads.length; i++) { if (pads[i].zones && pads[i].zones.length) { selectPad(i); break; } }
-    document.getElementById('oct-val').textContent = 'C' + kbOctave; setStatus('LISTO', 'ready'); showToast('✅ Importados ' + loaded + ' pads de ' + importData.length);
-  } catch(err) { setStatus('ERROR', 'error'); showToast('❌ Error al importar: ' + err.message); console.error(err); }
-});
 
 function setStatus(t,c){ const el=document.getElementById('status'); el.textContent=t; el.className='status '+(c||''); }
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
