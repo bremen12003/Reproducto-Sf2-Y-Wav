@@ -975,11 +975,34 @@ async function renderWavForSynthWithFX(st, noteMidi=60, dur=20.0){
 async function saveFileChoosingLocation(blob, name, mimeType){
   const isNativeApp = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
   if(isNativeApp && window.Capacitor.Plugins && window.Capacitor.Plugins.SaveFile){
-    const b64 = await new Promise((res,rej)=>{
+    const SaveFile = window.Capacitor.Plugins.SaveFile;
+    // 1) Abre el explorador, tú eliges dónde guardar. Java deja el archivo
+    //    listo para recibir datos y nos regresa un "sessionId" (el numerito
+    //    para acordarse de cuál archivo es).
+    const start = await SaveFile.startSave({ name, mimeType });
+    if(!start || !start.saved || !start.sessionId) return false;
+    const sessionId = start.sessionId;
+
+    const fullB64 = await new Promise((res,rej)=>{
       const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.onerror=rej; r.readAsDataURL(blob);
     });
-    const result = await window.Capacitor.Plugins.SaveFile.saveFile({ name, mimeType, data: b64 });
-    return !!(result && result.saved);
+
+    // 2) Manda el audio en pedacitos chicos (la "llave que gotea"), uno por
+    //    uno, esperando a que cada uno se escriba antes de mandar el
+    //    siguiente. Así nunca revienta el puente JS↔Java, sin importar
+    //    cuántos segundos dure el sonido.
+    const CHUNK_SIZE = 300000; // ~300KB de texto por pedazo
+    for(let i=0; i<fullB64.length; i+=CHUNK_SIZE){
+      const chunk = fullB64.slice(i, i+CHUNK_SIZE);
+      const res = await SaveFile.appendChunk({ sessionId, data: chunk });
+      if(!res || !res.ok){
+        try{ await SaveFile.finishSave({ sessionId }); }catch(e){}
+        return false;
+      }
+    }
+    // 3) Avisa que ya no hay más pedazos, para que Java cierre el archivo.
+    const done = await SaveFile.finishSave({ sessionId });
+    return !!(done && done.ok);
   }
   if(window.showSaveFilePicker){
     const h=await window.showSaveFilePicker({suggestedName:name, types:[{description:mimeType, accept:{[mimeType]:['.'+name.split('.').pop()]}}]});
