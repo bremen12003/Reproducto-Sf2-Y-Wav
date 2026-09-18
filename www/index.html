@@ -8,13 +8,13 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 body{background:#000;color:#e8e8e8;font-family:system-ui;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-header{padding:16px 10px 10px 10px;background:#000;border:2px solid #222;border-radius:12px;margin:6px;text-align:center;flex-shrink:0;transition:all .2s}
+header{padding:6px 6px 5px 6px;background:#000;border:2px solid #222;border-radius:12px;margin:6px;text-align:center;flex-shrink:0;transition:all .2s;overflow:hidden;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 header.hidden-mode{display:none !important}
-.h-main{font-size:15px;font-weight:900;letter-spacing:0.02em;white-space:nowrap;overflow:visible;width:100%;text-align:center}
-.h-sub{font-size:11px;font-weight:800;letter-spacing:0.28em;color:#ff8c32;white-space:nowrap;width:100%}
+.h-main{font-weight:900;white-space:normal !important;overflow-wrap:anywhere;word-break:break-word;width:100%;max-width:100%;text-align:center;line-height:1.05;font-size:clamp(13px, 4vw, 18px) !important;letter-spacing:0.03em !important}
+.h-sub{font-weight:800;color:#ff8c32;white-space:normal !important;width:100%;max-width:100%;text-align:center;line-height:1.1;overflow-wrap:anywhere;word-break:break-word;font-size:clamp(8.5px, 2.6vw, 11px) !important;letter-spacing:0.14em !important;opacity:0.9}
 #tab-bar{display:flex;gap:6px;padding:6px;background:#0a0a0a;border:2px solid #1a1a1a;border-radius:12px;margin:0 6px 6px 6px;flex-shrink:0;flex-wrap:nowrap}
 #tab-bar.hidden-mode{display:none !important}
-.tab-btn{flex:1 1 0;min-width:0;padding:10px 4px;background:#122033;border:2px solid #2a5a8a;border-radius:10px;color:#aaccee;font-weight:900;cursor:pointer;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-btn{flex:1 1 0;min-width:0;padding:7px 2px;background:#122033;border:2px solid #2a5a8a;border-radius:10px;color:#aaccee;font-weight:800;cursor:pointer;font-size:clamp(7px, 1.9vw, 9px) !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.02em;line-height:1}
 .tab-btn.active{background:#0a2a1a;border-color:#33ff88;color:#fff;box-shadow:0 0 10px rgba(51,255,136,0.3)}
 .panel{display:none;flex:1;min-height:0;overflow:hidden;padding:0 6px 6px 6px}
 .panel.active{display:flex;flex-direction:column}
@@ -35,8 +35,8 @@ iframe{width:100%;height:100%;border:0;display:block;background:#080808;border-r
 </head>
 <body>
 <header id="main-header">
-<div class="h-main" style="font-size:26px !important; letter-spacing:0.08em; width:100%; text-align:center;">VERSATILIDAD MUSICAL</div>
-<div class="h-sub" style="font-size:14px !important; letter-spacing:0.35em; width:100%; text-align:center;">REPRODUCTOR DE SF2 Y WAV</div>
+<div class="h-main">VERSATILIDAD MUSICAL</div>
+<div class="h-sub">REPRODUCTOR DE SF2 Y WAV</div>
 </header>
 <div id="tab-bar">
 <button class="tab-btn active" data-tab="pads" onclick="switchTab('pads')">🥁 PADS</button>
