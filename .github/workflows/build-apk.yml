@@ -32,6 +32,13 @@ jobs:
       - name: Copiar plugin nativo SaveFile
         run: cp native-patches/SaveFilePlugin.java android/app/src/main/java/com/versatilidad/editor/SaveFilePlugin.java
 
+      - name: Motor de audio nativo (baja latencia)
+        run: |
+          DIR=android/app/src/main/java/com/versatilidad/editor
+          for f in NAMixer NAConv NASynth NativeAudioEngine NativeAudioPlugin; do
+            sed "s/PACKAGE_PLACEHOLDER/com.versatilidad.editor/" native/$f.java > "$DIR/$f.java"
+          done
+
       - name: Registrar plugin en MainActivity
         run: cp native-patches/MainActivity.java android/app/src/main/java/com/versatilidad/editor/MainActivity.java
 
