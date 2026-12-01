@@ -123,6 +123,7 @@ public class NASynth {
     final float[] chBuf = new float[4096]; int chIdx = 0;
     int coefTick = 0;
     double lfoAmtHz, wahDepthHz, wahBaseF;
+    boolean isSample, sLoop; float[] sl, sr2; int sLen; double sPos, sLs, sLe, padVol = 1; int tag;
 
     Voice(int sr) { this.sr = sr; }
   }
@@ -166,10 +167,58 @@ public class NASynth {
     initVoice(v, midi, freq, startFreq, glide);
   }
 
+  private double lastRate = 0;
+
+  /** Voz de muestra (pad con WEWA): la muestra hace de oscilador y pasa por la misma cadena del sintetizador. */
+  void noteOnSample(int tag, int midi, float[][] smp, double rate, boolean loop, double ls, double le, float vol, float[] np) {
+    setParams(np);
+    final float[] s = P;
+    boolean hadActive = false;
+    for (int i = 0; i < MAXVOICES; i++) if (voices[i].active && voices[i].held) { hadActive = true; break; }
+    if (s[P_MONO] > 0.5) {
+      for (int i = 0; i < MAXVOICES; i++) {
+        Voice v = voices[i];
+        if (v.active && v.held && !v.killing) { v.killing = true; v.killT = 0; v.killV = ampValue(v); }
+        if (v.active && v.held) v.held = false;
+      }
+    }
+    double glide = s[P_GLIDE];
+    if (s[P_PORTA_ON] > 0.5) glide = Math.max(glide, s[P_PORTA_TIME]);
+    double startRate = rate;
+    if (lastRate > 0 && glide > 0.001 && hadActive && s[P_LEGATO] > 0.5) startRate = lastRate;
+    if (s[P_LEGATO] < 0.5) lastRate = rate; else if (hadActive) lastRate = rate;
+    Voice v = null;
+    for (int i = 0; i < MAXVOICES; i++) if (!voices[i].active) { v = voices[i]; break; }
+    if (v == null) { for (int i = 0; i < MAXVOICES; i++) if (v == null || voices[i].ord < v.ord) v = voices[i]; }
+    initVoice(v, midi, rate, startRate, glide);
+    v.isSample = true; v.tag = tag; v.padVol = vol;
+    v.sl = smp[0]; v.sr2 = smp[1]; v.sLen = v.sl.length; v.sPos = 0;
+    v.sLoop = loop; v.sLs = ls * sr; v.sLe = le > 0 ? Math.min(le * sr, v.sLen) : v.sLen;
+    if (v.sLoop && v.sLe - v.sLs < 2) v.sLoop = false;
+    v.hasA = false; v.hasB = false; v.hasNoise = false; v.hasSub = false;
+    v.midi = -1000 - tag;
+  }
+
+  void noteOffTag(int tag) {
+    for (int i = 0; i < MAXVOICES; i++) {
+      Voice v = voices[i];
+      if (v.active && v.isSample && v.held && v.tag == tag) {
+        v.held = false; v.released = true; v.relT = v.t; v.relV = ampValueNoRel(v);
+        if (v.p[P_F_ENV] > 0.5) v.relF = filtValueNoRel(v);
+      }
+    }
+  }
+  void fastTag(int tag) {
+    for (int i = 0; i < MAXVOICES; i++) {
+      Voice v = voices[i];
+      if (v.active && v.isSample && v.tag == tag && !v.killing) { v.killing = true; v.killT = 0; v.killV = ampValue(v); v.held = false; }
+    }
+  }
+
   private void initVoice(Voice v, int midi, double freq, double startFreq, double glide) {
     final float[] s = P;
     System.arraycopy(s, 0, v.p, 0, NP);
-    v.active = true; v.held = true; v.released = false; v.killing = false; v.midi = midi; v.ord = ++order;
+    v.active = true; v.held = true; v.released = false; v.killing = false; v.midi = midi; v.ord = ++order; v.isSample = false; v.padVol = 1;
     v.t = 0; v.phA = 0; v.phB = 0; v.phS = 0; v.phVib = 0; v.phLfo = 0; v.phWah = 0; v.phCh = 0;
     v.glideTime = glide; v.startFreq = startFreq; v.freq = freq;
     v.ovActive = false; v.ovQActive = false; v.ovQ = Double.NaN; v.filtFreqNow = 0; v.coefTick = 0;
@@ -385,6 +434,21 @@ public class NASynth {
       double vib = 0;
       if (vibOn) { vib = Math.sin(2 * Math.PI * v.phVib) * vibDepth; v.phVib += s[P_VIB_RATE] * dt; if (v.phVib > 1e6) v.phVib = 0; }
       double sum = 0, aRaw = 0;
+      if (v.isSample) {
+        double rate = f; if (vibOn) rate = f * (1 + vib / (261.63 * (s[P_F_TUNE] / 440.0)));
+        int i0 = (int) v.sPos; double fr = v.sPos - i0; int i1 = i0 + 1;
+        if (v.sLoop && i1 >= (int) v.sLe) i1 = (int) v.sLs + (i1 - (int) v.sLe);
+        double xs = 0;
+        if (i0 < v.sLen) {
+          float a = v.sl[i0], b = i1 < v.sLen ? v.sl[i1] : 0f;
+          xs = a + (b - a) * fr;
+          if (v.sr2 != v.sl) { float c = v.sr2[i0], d = i1 < v.sLen ? v.sr2[i1] : 0f; xs = (xs + c + (d - c) * fr) * 0.5; }
+        }
+        v.sPos += rate;
+        if (v.sLoop) { if (v.sPos >= v.sLe) v.sPos = v.sLs + (v.sPos - v.sLe); }
+        else if (v.sPos >= v.sLen) { v.active = false; break; }
+        sum += xs;
+      }
       if (v.hasA) {
         double fa = f + vib;
         aRaw = tbl(tA, v.phA);
@@ -436,6 +500,7 @@ public class NASynth {
         if (wahMix) { voiceOut = (float) (y * (1 - wMix) + w * wMix); sendSig = y; }
         else { voiceOut = w; sendSig = w; }
       } else { voiceOut = y; sendSig = y; }
+      if (v.isSample) { voiceOut *= (float) v.padVol; sendSig *= (float) v.padVol; }
       if (sendD) busD[i] += sendSig;
       if (sendR) busR[i] += sendSig;
       float o = voiceOut;

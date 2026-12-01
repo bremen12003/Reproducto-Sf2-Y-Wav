@@ -149,6 +149,37 @@ public class NativeAudioPlugin extends Plugin {
     if (eng != null) eng.mixer.synthAllOff();
   }
 
+  private float[] arr2(PluginCall call, String name, int n) {
+    float[] p = new float[n];
+    org.json.JSONArray a = call.getArray(name);
+    if (a != null) for (int i = 0; i < n && i < a.length(); i++) p[i] = (float) a.optDouble(i, 0);
+    return p;
+  }
+
+  /** Nota de un pad con WEWA: la muestra pasa por la cadena completa del sintetizador. */
+  @PluginMethod(returnType = PluginMethod.RETURN_NONE)
+  public void wewaOn(PluginCall call) {
+    if (eng == null) return;
+    float[] p = arr(call);
+    eng.mixer.synth.prepareReverb(p[NASynth.P_FX_REV]);
+    eng.mixer.wewaOn(call.getInt("tag", 0), call.getInt("n", 60), call.getInt("s", 0), call.getDouble("rate", 1.0),
+        call.getBoolean("loop", false), call.getDouble("ls", 0.0), call.getDouble("le", 0.0), call.getFloat("vol", 1f), p);
+  }
+
+  /** Nota de un pad normal (SF2 / WAV) con los efectos del pad. */
+  @PluginMethod(returnType = PluginMethod.RETURN_NONE)
+  public void padOn(PluginCall call) {
+    if (eng == null) return;
+    eng.mixer.padOn(call.getInt("tag", 0), call.getInt("s", 0), call.getBoolean("loop", false),
+        call.getDouble("ls", 0.0), call.getDouble("le", 0.0), arr2(call, "p", 15));
+  }
+
+  /** type: 10 wewa suelta, 11 wewa rapida, 13 pad suelta, 14 pad rapida, 15 todo. */
+  @PluginMethod(returnType = PluginMethod.RETURN_NONE)
+  public void padCmd(PluginCall call) {
+    if (eng != null) eng.mixer.tagCmd(call.getInt("type", 15), call.getInt("tag", 0));
+  }
+
   @PluginMethod(returnType = PluginMethod.RETURN_NONE)
   public void stopAll(PluginCall call) {
     if (eng != null) eng.mixer.stopAll();

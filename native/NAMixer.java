@@ -20,6 +20,7 @@ public class NAMixer {
   private final float[] mixR = new float[MAXBLOCK];
   private long frameCounter = 0;
   public final NASynth synth;
+  public final NASamp samp;
   private int vRound = 0;
 
   // ---- comandos (hilo del plugin -> hilo de audio) ----
@@ -29,12 +30,13 @@ public class NAMixer {
     float vol, eqL, eqM, eqH, rv, rel, amp;
     long recvNs; double delaySec;
     boolean accent;
-    int midi; float[] params;
+    int midi, tag; float[] params; double rate, ls, le; boolean loop;
   }
 
   public NAMixer(int sampleRate) {
     this.sr = sampleRate;
     this.synth = new NASynth(sampleRate);
+    this.samp = new NASamp(this, sampleRate);
     for (int i = 0; i < MAXV; i++) voices[i] = new Voice();
     for (int i = 0; i < MAXC; i++) clicks[i] = new Click();
   }
@@ -42,8 +44,9 @@ public class NAMixer {
   // ---- carga de samples ----
   public void loadFloat(int id, float[] l, float[] r, int srcRate) {
     if (srcRate != sr && srcRate > 0) {
+      boolean mono = (r == l);
       l = resample(l, srcRate);
-      r = (r == l) ? l : resample(r, srcRate);
+      r = mono ? l : resample(r, srcRate);
     }
     samples.put(id, new float[][] { l, r });
   }
@@ -97,6 +100,14 @@ public class NAMixer {
   public void synthNoteOff(int midi) { Cmd c = new Cmd(); c.type = 7; c.midi = midi; queue.add(c); }
   public void synthAllOff() { Cmd c = new Cmd(); c.type = 8; queue.add(c); }
 
+  public void wewaOn(int tag, int midi, int sample, double rate, boolean loop, double ls, double le, float vol, float[] p) {
+    Cmd c = new Cmd(); c.type = 9; c.tag = tag; c.midi = midi; c.sample = sample; c.rate = rate; c.loop = loop; c.ls = ls; c.le = le; c.vol = vol; c.params = p; queue.add(c);
+  }
+  public void padOn(int tag, int sample, boolean loop, double ls, double le, float[] p) {
+    Cmd c = new Cmd(); c.type = 12; c.tag = tag; c.sample = sample; c.loop = loop; c.ls = ls; c.le = le; c.params = p; queue.add(c);
+  }
+  public void tagCmd(int type, int tag) { Cmd c = new Cmd(); c.type = type; c.tag = tag; queue.add(c); } // 10 wewa suelta, 11 wewa rapida, 13 pad suelta, 14 pad rapida, 15 todo
+
   public void stop(int vid) { Cmd c = new Cmd(); c.type = 3; c.vid = vid; queue.add(c); }
   public void stopAll() { Cmd c = new Cmd(); c.type = 4; queue.add(c); }
   public long getFrameCounter() { return frameCounter; }
@@ -122,6 +133,16 @@ public class NAMixer {
     if (c.type == 6) { synth.setParams(c.params); return; }
     if (c.type == 7) { synth.noteOff(c.midi); return; }
     if (c.type == 8) { synth.allOff(); return; }
+    if (c.type >= 9 && c.type <= 15) {
+      if (c.type == 9) { float[][] sm = samples.get(c.sample); if (sm != null) synth.noteOnSample(c.tag, c.midi, sm, c.rate, c.loop, c.ls, c.le, c.vol, c.params); }
+      else if (c.type == 10) synth.noteOffTag(c.tag);
+      else if (c.type == 11) synth.fastTag(c.tag);
+      else if (c.type == 12) { float[][] sm = samples.get(c.sample); if (sm != null) samp.noteOn(c.tag, sm, c.loop, c.ls, c.le, c.params); }
+      else if (c.type == 13) samp.noteOff(c.tag);
+      else if (c.type == 14) { samp.stop(c.tag); synth.fastTag(c.tag); }
+      else if (c.type == 15) { samp.stopAll(); synth.allOff(); }
+      return;
+    }
     if (c.type == 1) {
       float[][] s = samples.get(c.sample);
       if (s == null) return;
@@ -221,6 +242,7 @@ public class NAMixer {
       }
     }
     synth.render(mixL, mixR, frames);
+    samp.render(mixL, mixR, frames);
     for (int i = 0; i < frames; i++) {
       float a = mixL[i], b = mixR[i];
       out[2 * i] = a > 1f ? 1f : (a < -1f ? -1f : a);
